@@ -4,7 +4,7 @@ schema_version: 1
 context:
   name: airflow
   pypi_name: apache-airflow
-  version: "3.4.0"
+  version: "3.4.1"
   task_sdk_version: "1.4.0"  # manually update with each airflow release
   python_over: "3.15"
 
@@ -14,10 +14,10 @@ recipe:
 
 source:
   - url: https://pypi.org/packages/source/${{ pypi_name[0] }}/${{ pypi_name }}/apache_airflow-${{ version }}.tar.gz
-    sha256: 831e2c96654720944ec2a73df285524cbee84403a1175b89aa341bb10d3be754
+    sha256: 02147cc34e7cd907be1d312a7bee1c651a6a86cae8055b32a135f83df534679b
     target_directory: airflow
   - url: https://pypi.org/packages/source/a/apache-airflow-core/apache_airflow_core-${{ version }}.tar.gz
-    sha256: 2779881392fb4915b370f58a003d4375e92acbeb0167b0ef8208869e7e255ec4
+    sha256: 94315329b7eef008963c2beb341fb17444c137002ec62b48d01dc4f680330430
     target_directory: airflow-core
   - url: https://pypi.org/packages/source/a/apache-airflow-task-sdk/apache_airflow_task_sdk-${{ task_sdk_version }}.tar.gz
     sha256: 90ca443fcef88201d237ea15f2676a79c8250b5141f1221cb74ff1d709af5c2e
