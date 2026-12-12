@@ -5,7 +5,7 @@ context:
   name: airflow
   pypi_name: apache-airflow
   version: "3.4.1"
-  task_sdk_version: "1.4.0"  # manually update with each airflow release
+  task_sdk_version: "1.4.1"  # manually update with each airflow release
   python_over: "3.15"
 
 recipe:
@@ -20,7 +20,7 @@ source:
     sha256: 94315329b7eef008963c2beb341fb17444c137002ec62b48d01dc4f680330430
     target_directory: airflow-core
   - url: https://pypi.org/packages/source/a/apache-airflow-task-sdk/apache_airflow_task_sdk-${{ task_sdk_version }}.tar.gz
-    sha256: 90ca443fcef88201d237ea15f2676a79c8250b5141f1221cb74ff1d709af5c2e
+    sha256: 92a3606ccfbde90932307af5baf3cac3948f2024ce2d44b9f3aa0933a70df018
     target_directory: airflow-task-sdk
 
 build:
@@ -40,10 +40,10 @@ outputs:
         - python ${{ python_min }}.*
         - pip
         - hatchling ==1.33.0
-        - packaging ==26.3
+        - packaging ==26.4
         - pathspec ==1.1.1
         - pluggy ==1.7.0
-        - tomlkit ==0.15.2
+        - tomlkit ==0.15.3
         - trove-classifiers ==2026.9.21.13
       run:
         - python >=${{ python_min }},<${{ python_over }}
@@ -103,11 +103,11 @@ outputs:
         - gitdb ==4.0.12
         - gitpython ==3.2.1
         - hatchling ==1.33.0
-        - packaging ==26.3
+        - packaging ==26.4
         - pathspec ==1.1.1
         - pluggy ==1.7.0
         - smmap ==5.0.3
-        - tomlkit ==0.15.2
+        - tomlkit ==0.15.3
         - trove-classifiers ==2026.9.21.13
       run:
         - python >=${{ python_min }},<${{ python_over }}
@@ -181,7 +181,7 @@ outputs:
         - msgspec >=0.19.0
         - pygtrie >=2.5.0
         - structlog >=26.1.0
-        - pyyaml >=6.0.3
+        - pyyaml >=6.0.4
         - isoduration >=20.11.0
     # tests section intentionally omitted because of circular dependencies
     about:
@@ -237,10 +237,10 @@ outputs:
         - python ${{ python_min }}.*
         - pip
         - hatchling ==1.33.0
-        - packaging ==26.3
+        - packaging ==26.4
         - pathspec ==1.1.1
         - pluggy ==1.7.0
-        - tomlkit ==0.15.2
+        - tomlkit ==0.15.3
         - trove-classifiers ==2026.9.21.13
       run:
         - python >=${{ python_min }},<${{ python_over }}
@@ -330,7 +330,6 @@ outputs:
         # from the amazon extra
         - apache-airflow-providers-amazon >=9.0.0
         # from the apache-cassandra extra
-        # tightest of upstream's floors (python !=3.14)
         - apache-airflow-providers-apache-cassandra >=3.7.0
         # from the apache-drill extra
         - apache-airflow-providers-apache-drill >=2.8.1
@@ -407,7 +406,7 @@ outputs:
         # from the exasol extra
         - apache-airflow-providers-exasol >=4.6.1
         # from the fab extra
-        - apache-airflow-providers-fab >=3.6.0
+        - apache-airflow-providers-fab >=3.10.2
         # from the facebook extra
         - apache-airflow-providers-facebook >=3.7.0
         # from the ftp extra
@@ -539,6 +538,8 @@ outputs:
         # temporary constraint because of incorrect constraint in
         # azure-storage-file-share 12.27.0
         - azure-core >=1.38.3
+        - pyexasol !=1.1.1,!=2.0.0
+        - snowflake-connector-python !=4.4.0
     tests:
       - python:
           imports:
