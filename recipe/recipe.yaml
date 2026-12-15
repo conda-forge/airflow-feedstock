@@ -4,8 +4,8 @@ schema_version: 1
 context:
   name: airflow
   pypi_name: apache-airflow
-  version: "3.4.0"
-  task_sdk_version: "1.4.0"  # manually update with each airflow release
+  version: "3.4.1"
+  task_sdk_version: "1.4.1"  # manually update with each airflow release
   python_over: "3.15"
 
 recipe:
@@ -14,13 +14,13 @@ recipe:
 
 source:
   - url: https://pypi.org/packages/source/${{ pypi_name[0] }}/${{ pypi_name }}/apache_airflow-${{ version }}.tar.gz
-    sha256: 831e2c96654720944ec2a73df285524cbee84403a1175b89aa341bb10d3be754
+    sha256: 02147cc34e7cd907be1d312a7bee1c651a6a86cae8055b32a135f83df534679b
     target_directory: airflow
   - url: https://pypi.org/packages/source/a/apache-airflow-core/apache_airflow_core-${{ version }}.tar.gz
-    sha256: 2779881392fb4915b370f58a003d4375e92acbeb0167b0ef8208869e7e255ec4
+    sha256: 94315329b7eef008963c2beb341fb17444c137002ec62b48d01dc4f680330430
     target_directory: airflow-core
   - url: https://pypi.org/packages/source/a/apache-airflow-task-sdk/apache_airflow_task_sdk-${{ task_sdk_version }}.tar.gz
-    sha256: 90ca443fcef88201d237ea15f2676a79c8250b5141f1221cb74ff1d709af5c2e
+    sha256: 92a3606ccfbde90932307af5baf3cac3948f2024ce2d44b9f3aa0933a70df018
     target_directory: airflow-task-sdk
 
 build:
@@ -40,10 +40,10 @@ outputs:
         - python ${{ python_min }}.*
         - pip
         - hatchling ==1.33.0
-        - packaging ==26.3
+        - packaging ==26.4
         - pathspec ==1.1.1
         - pluggy ==1.7.0
-        - tomlkit ==0.15.2
+        - tomlkit ==0.15.3
         - trove-classifiers ==2026.9.21.13
       run:
         - python >=${{ python_min }},<${{ python_over }}
@@ -73,12 +73,18 @@ outputs:
         - typing_extensions >=4.14.1
         - pluggy >=1.5.0
         # tightest of upstream's floors (python <3.12)
-        - importlib_metadata >=6.5
+        - importlib-metadata >=6.5
         - pathspec >=0.9.0
         - jsonschema >=4.19.1
         - opentelemetry-api >=1.27.0
         - isoduration >=20.11.0
-    # tests section intentionally omitted because of circular dependencies
+    # Only package_contents tests: any test that solves an environment needs
+    # apache-airflow-core and apache-airflow, which are not built yet when this
+    # output is tested (circular dependencies)
+    tests:
+      - package_contents:
+          site_packages:
+            - airflow.sdk
     about:
       summary: Python Task SDK for Apache Airflow DAG Authors
       license: Apache-2.0
@@ -103,11 +109,11 @@ outputs:
         - gitdb ==4.0.12
         - gitpython ==3.2.1
         - hatchling ==1.33.0
-        - packaging ==26.3
+        - packaging ==26.4
         - pathspec ==1.1.1
         - pluggy ==1.7.0
         - smmap ==5.0.3
-        - tomlkit ==0.15.2
+        - tomlkit ==0.15.3
         - trove-classifiers ==2026.9.21.13
       run:
         - python >=${{ python_min }},<${{ python_over }}
@@ -132,7 +138,7 @@ outputs:
         - starlette >=1.3.1
         - httpx2 >=2.0.0
         # tightest of upstream's floors (python >=3.12)
-        - importlib_metadata >=7.0
+        - importlib-metadata >=7.0
         - itsdangerous >=2.0
         - jinja2 >=3.1.5
         - jsonschema >=4.19.1
@@ -181,9 +187,18 @@ outputs:
         - msgspec >=0.19.0
         - pygtrie >=2.5.0
         - structlog >=26.1.0
-        - pyyaml >=6.0.3
+        - pyyaml >=6.0.4
         - isoduration >=20.11.0
-    # tests section intentionally omitted because of circular dependencies
+    # Only package_contents tests: any test that solves an environment needs
+    # apache-airflow, which is not built yet when this output is tested
+    # (circular dependencies)
+    tests:
+      - package_contents:
+          site_packages:
+            - airflow
+            # target of the airflow entry point; noarch entry points are
+            # generated at install time, so bin/airflow is not in the package
+            - airflow.__main__
     about:
       summary: Core packages for Apache Airflow, schedule and API server
       license: MIT AND BSD-3-Clause AND BSD-2-Clause AND Apache-2.0
@@ -193,6 +208,42 @@ outputs:
       homepage: http://airflow.apache.org
       repository: https://github.com/apache/airflow
       documentation: http://pythonhosted.org/airflow/profiling.html
+  - package:
+      name: apache-airflow
+    build:
+      noarch: python
+      script:
+        - cd "${SRC_DIR}/airflow"
+        - $PYTHON -m pip install . -vv --no-deps --no-build-isolation
+    requirements:
+      host:
+        - python ${{ python_min }}.*
+        - pip
+        - hatchling ==1.33.0
+        - packaging ==26.4
+        - pathspec ==1.1.1
+        - pluggy ==1.7.0
+        - tomlkit ==0.15.3
+        - trove-classifiers ==2026.9.21.13
+      run:
+        - python >=${{ python_min }},<${{ python_over }}
+        - apache-airflow-task-sdk ==${{ task_sdk_version }}
+        - apache-airflow-core == ${{ version }}
+    tests:
+      - python:
+          imports:
+            - airflow
+          pip_check: true
+          python_version:
+            - ${{ python_min }}.*
+            - "*"
+      - requirements:
+          run:
+            - python ${{ python_min }}.*
+        script:
+          - airflow --help
+          - airflow db --help
+          - airflow db check
   - package:
       name: apache-airflow-core-with-all
     build:
@@ -215,7 +266,17 @@ outputs:
         - statsd >=3.3.0
         - apache-airflow-core == ${{ version }}
         - python-graphviz >=0.20
-    # tests section intentionally omitted because of circular dependencies
+    # Built after apache-airflow so this output's test environment can use the
+    # local apache-airflow rather than an older one from conda-forge (circular
+    # dependencies)
+    tests:
+      - python:
+          imports:
+            - airflow
+          pip_check: true
+          python_version:
+            - ${{ python_min }}.*
+            - "*"
     about:
       summary: Core packages for Apache Airflow, schedule and API server
       license: MIT AND BSD-3-Clause AND BSD-2-Clause AND Apache-2.0
@@ -225,42 +286,6 @@ outputs:
       homepage: http://airflow.apache.org
       repository: https://github.com/apache/airflow
       documentation: http://pythonhosted.org/airflow/profiling.html
-  - package:
-      name: apache-airflow
-    build:
-      noarch: python
-      script:
-        - cd "${SRC_DIR}/airflow"
-        - $PYTHON -m pip install . -vv --no-deps --no-build-isolation
-    requirements:
-      host:
-        - python ${{ python_min }}.*
-        - pip
-        - hatchling ==1.33.0
-        - packaging ==26.3
-        - pathspec ==1.1.1
-        - pluggy ==1.7.0
-        - tomlkit ==0.15.2
-        - trove-classifiers ==2026.9.21.13
-      run:
-        - python >=${{ python_min }},<${{ python_over }}
-        - apache-airflow-task-sdk ==${{ task_sdk_version }}
-        - apache-airflow-core == ${{ version }}
-    tests:
-      - python:
-          imports:
-            - airflow
-          pip_check: true
-          python_version:
-            - ${{ python_min }}.*
-            - "*"
-      - requirements:
-          run:
-            - python ${{ python_min }}.*
-        script:
-          - airflow --help
-          - airflow db --help
-          - airflow db check
   # alternative name for the package
   - package:
       name: airflow
@@ -330,7 +355,6 @@ outputs:
         # from the amazon extra
         - apache-airflow-providers-amazon >=9.0.0
         # from the apache-cassandra extra
-        # tightest of upstream's floors (python !=3.14)
         - apache-airflow-providers-apache-cassandra >=3.7.0
         # from the apache-drill extra
         - apache-airflow-providers-apache-drill >=2.8.1
@@ -407,7 +431,7 @@ outputs:
         # from the exasol extra
         - apache-airflow-providers-exasol >=4.6.1
         # from the fab extra
-        - apache-airflow-providers-fab >=3.6.0
+        - apache-airflow-providers-fab >=3.10.2
         # from the facebook extra
         - apache-airflow-providers-facebook >=3.7.0
         # from the ftp extra
@@ -535,10 +559,6 @@ outputs:
         # from the s3fs extra
         - apache-airflow-providers-amazon-with-s3fs
         - apache-airflow ==${{ version }}
-
-        # temporary constraint because of incorrect constraint in
-        # azure-storage-file-share 12.27.0
-        - azure-core >=1.38.3
     tests:
       - python:
           imports:
