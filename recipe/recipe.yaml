@@ -78,7 +78,13 @@ outputs:
         - jsonschema >=4.19.1
         - opentelemetry-api >=1.27.0
         - isoduration >=20.11.0
-    # tests section intentionally omitted because of circular dependencies
+    # Only package_contents tests: any test that solves an environment needs
+    # apache-airflow-core and apache-airflow, which are not built yet when this
+    # output is tested (circular dependencies)
+    tests:
+      - package_contents:
+          site_packages:
+            - airflow.sdk
     about:
       summary: Python Task SDK for Apache Airflow DAG Authors
       license: Apache-2.0
@@ -183,7 +189,16 @@ outputs:
         - structlog >=26.1.0
         - pyyaml >=6.0.4
         - isoduration >=20.11.0
-    # tests section intentionally omitted because of circular dependencies
+    # Only package_contents tests: any test that solves an environment needs
+    # apache-airflow, which is not built yet when this output is tested
+    # (circular dependencies)
+    tests:
+      - package_contents:
+          site_packages:
+            - airflow
+            # target of the airflow entry point; noarch entry points are
+            # generated at install time, so bin/airflow is not in the package
+            - airflow.__main__
     about:
       summary: Core packages for Apache Airflow, schedule and API server
       license: MIT AND BSD-3-Clause AND BSD-2-Clause AND Apache-2.0
