@@ -209,38 +209,6 @@ outputs:
       repository: https://github.com/apache/airflow
       documentation: http://pythonhosted.org/airflow/profiling.html
   - package:
-      name: apache-airflow-core-with-all
-    build:
-      noarch: python
-    requirements:
-      host:
-        - python ${{ python_min }}.*
-      run:
-        - python >=${{ python_min }},<${{ python_over }}
-
-        # from the kerberos extra
-        - pykerberos >=1.1.13
-        - requests-kerberos >=0.14.0
-        - thrift_sasl >=0.4.2
-
-        # from the otel extra
-        - opentelemetry-exporter-prometheus >=0.47b0
-
-        # from the statsd extra
-        - statsd >=3.3.0
-        - apache-airflow-core == ${{ version }}
-        - python-graphviz >=0.20
-    # tests section intentionally omitted because of circular dependencies
-    about:
-      summary: Core packages for Apache Airflow, schedule and API server
-      license: MIT AND BSD-3-Clause AND BSD-2-Clause AND Apache-2.0
-      license_file:
-        - airflow-core/LICENSE
-        - airflow-core/NOTICE
-      homepage: http://airflow.apache.org
-      repository: https://github.com/apache/airflow
-      documentation: http://pythonhosted.org/airflow/profiling.html
-  - package:
       name: apache-airflow
     build:
       noarch: python
@@ -276,6 +244,48 @@ outputs:
           - airflow --help
           - airflow db --help
           - airflow db check
+  - package:
+      name: apache-airflow-core-with-all
+    build:
+      noarch: python
+    requirements:
+      host:
+        - python ${{ python_min }}.*
+      run:
+        - python >=${{ python_min }},<${{ python_over }}
+
+        # from the kerberos extra
+        - pykerberos >=1.1.13
+        - requests-kerberos >=0.14.0
+        - thrift_sasl >=0.4.2
+
+        # from the otel extra
+        - opentelemetry-exporter-prometheus >=0.47b0
+
+        # from the statsd extra
+        - statsd >=3.3.0
+        - apache-airflow-core == ${{ version }}
+        - python-graphviz >=0.20
+    # Built after apache-airflow so this output's test environment can use the
+    # local apache-airflow rather than an older one from conda-forge (circular
+    # dependencies)
+    tests:
+      - python:
+          imports:
+            - airflow
+          pip_check: true
+          python_version:
+            - ${{ python_min }}.*
+            - "*"
+    about:
+      summary: Core packages for Apache Airflow, schedule and API server
+      license: MIT AND BSD-3-Clause AND BSD-2-Clause AND Apache-2.0
+      license_file:
+        - airflow-core/LICENSE
+        - airflow-core/NOTICE
+      homepage: http://airflow.apache.org
+      repository: https://github.com/apache/airflow
+      documentation: http://pythonhosted.org/airflow/profiling.html
   # alternative name for the package
   - package:
       name: airflow
